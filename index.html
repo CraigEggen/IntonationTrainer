@@ -40,12 +40,12 @@ small {color:var(--muted);}
 .diagnostic-entry {border-top:1px solid var(--border);padding:10px 0;}
 .diagnostic-entry:first-child {border-top:0;}
 @media(max-width:600px){body{margin:12px auto;padding:0 10px;}button,input,select{max-width:100%;}h1{font-size:1.5rem;}h2{font-size:1.25rem;}}
-</style>
+.pitchKeyboard{position:relative;width:100%;max-width:720px;height:clamp(145px,30vw,240px);margin:16px 0;isolation:isolate}.pitchKeyboard .pitchKey{position:absolute;top:0;margin:0;padding:0;display:flex;align-items:flex-end;justify-content:center;box-sizing:border-box;touch-action:manipulation;font-size:clamp(10px,2vw,14px);padding-bottom:10px;border-radius:0 0 5px 5px}.pitchKeyboard .pitchWhite{width:8.333333%;height:100%;background:#fafafa;color:#161616;border:1px solid #777;z-index:1}.pitchKeyboard .pitchBlack{width:5.166667%;height:62%;background:#20232a;color:#fff;border:1px solid #080808;z-index:2}.pitchKeyboard .pitchKey:active{background:#80aaca;color:#111}.pitchKeyboard .pitchKey:focus-visible{outline:3px solid #4d9ce0;outline-offset:-3px}</style>
 </head>
 <body>
 <h1>Interval Intonation Trainer</h1>
 <p id="soundOptions"><label>Sound: <select id="soundWave" onchange="saveSoundPreference()"><option value="triangle">Triangle (default)</option><option value="sine">Sine</option><option value="square">Square</option><option value="sawtooth">Sawtooth</option></select></label></p>
-<nav><button id="trainTab" aria-current="page" onclick="showPage('train')">Interval Trainer</button><button id="chordTab" onclick="showPage('chord')">Chord Trainer</button><button id="tonalTab" onclick="showPage('tonal')">Tonal Context</button><button id="circleTab" onclick="showPage('circle')">Circle Practice</button><button id="violinTab" onclick="showPage('violin')">Violin Practice</button><button id="vocalTab" onclick="showPage('vocal')">Vocal Gym</button></nav>
+<nav><button id="trainTab" aria-current="page" onclick="showPage('train')">Interval Trainer</button><button id="chordTab" onclick="showPage('chord')">Chord Trainer</button><button id="tonalTab" onclick="showPage('tonal')">Tonal Context</button><button id="circleTab" onclick="showPage('circle')">Circle Practice</button><button id="violinTab" onclick="showPage('violin')">Violin Practice</button><button id="vocalTab" onclick="showPage('vocal')">Vocal Gym</button><button id="pianoTab" onclick="showPage('piano')">Pitch Piano</button></nav>
 <section id="trainPage">
 <h2>Interval Trainer</h2>
 <button class="settings-toggle" id="intervalOptionsToggle" aria-expanded="true" aria-controls="intervalOptions" onclick="toggleOptions('interval')" title="Hide interval options" aria-label="Hide interval options">⚙</button>
@@ -167,6 +167,7 @@ small {color:var(--muted);}
 <label>Drone volume <input id="vocalDroneVolume" type="range" min="0" max="100" value="40"></label>
 <label><input type="checkbox" id="vocalCount" checked> One-measure count-in</label>
 </div><p id="vocalPattern"></p><p id="vocalStatus" role="status" aria-live="polite"></p><button id="vocalStart" onclick="startVocal()">Start</button> <button id="vocalStop" onclick="stopVocal()" disabled>Stop</button></section>
+<section id="pianoPage" hidden><h2>Pitch Piano</h2><p>Tap a key for a starting pitch. C3–G4 · A4 = 440 Hz.</p><div class="pitchKeyboard"><button type="button" class="pitchKey pitchWhite" style="left:0%" aria-label="C3" onclick="playPitchPiano(48)">C3</button><button type="button" class="pitchKey pitchBlack" style="left:5.75%" aria-label="C♯3" onclick="playPitchPiano(49)">C♯3</button><button type="button" class="pitchKey pitchWhite" style="left:8.333333333333332%" aria-label="D3" onclick="playPitchPiano(50)">D3</button><button type="button" class="pitchKey pitchBlack" style="left:14.083333333333334%" aria-label="D♯3" onclick="playPitchPiano(51)">D♯3</button><button type="button" class="pitchKey pitchWhite" style="left:16.666666666666664%" aria-label="E3" onclick="playPitchPiano(52)">E3</button><button type="button" class="pitchKey pitchWhite" style="left:25%" aria-label="F3" onclick="playPitchPiano(53)">F3</button><button type="button" class="pitchKey pitchBlack" style="left:30.75%" aria-label="F♯3" onclick="playPitchPiano(54)">F♯3</button><button type="button" class="pitchKey pitchWhite" style="left:33.33333333333333%" aria-label="G3" onclick="playPitchPiano(55)">G3</button><button type="button" class="pitchKey pitchBlack" style="left:39.083333333333336%" aria-label="G♯3" onclick="playPitchPiano(56)">G♯3</button><button type="button" class="pitchKey pitchWhite" style="left:41.66666666666667%" aria-label="A3" onclick="playPitchPiano(57)">A3</button><button type="button" class="pitchKey pitchBlack" style="left:47.41666666666667%" aria-label="A♯3" onclick="playPitchPiano(58)">A♯3</button><button type="button" class="pitchKey pitchWhite" style="left:50%" aria-label="B3" onclick="playPitchPiano(59)">B3</button><button type="button" class="pitchKey pitchWhite" style="left:58.333333333333336%" aria-label="C4" onclick="playPitchPiano(60)">C4</button><button type="button" class="pitchKey pitchBlack" style="left:64.08333333333334%" aria-label="C♯4" onclick="playPitchPiano(61)">C♯4</button><button type="button" class="pitchKey pitchWhite" style="left:66.66666666666666%" aria-label="D4" onclick="playPitchPiano(62)">D4</button><button type="button" class="pitchKey pitchBlack" style="left:72.41666666666666%" aria-label="D♯4" onclick="playPitchPiano(63)">D♯4</button><button type="button" class="pitchKey pitchWhite" style="left:75%" aria-label="E4" onclick="playPitchPiano(64)">E4</button><button type="button" class="pitchKey pitchWhite" style="left:83.33333333333334%" aria-label="F4" onclick="playPitchPiano(65)">F4</button><button type="button" class="pitchKey pitchBlack" style="left:89.08333333333333%" aria-label="F♯4" onclick="playPitchPiano(66)">F♯4</button><button type="button" class="pitchKey pitchWhite" style="left:91.66666666666666%" aria-label="G4" onclick="playPitchPiano(67)">G4</button></div><p id="pitchPianoNote" aria-live="polite">Choose a note</p></section>
 <section id="violinPage" hidden>
 <h2>Violin — Guided Scale Practice</h2>
 <p><small>Play along with a reference melody and a steady tonic drone. No microphone required; use your ears to match pitch and tune against the drone.</small></p>
@@ -385,6 +386,9 @@ function showPage(page) {
   $('circlePage').hidden = page !== 'circle';
   $('violinPage').hidden = page !== 'violin';
   $('vocalPage').hidden = page !== 'vocal';
+  $('pianoPage').hidden = page !== 'piano';
+  $('pianoTab').setAttribute('aria-current',page==='piano'?'page':'false');
+  if(page!=='piano' && typeof stopPitchPiano==='function')stopPitchPiano();
   if(page !== 'vocal')stopVocal();
   if(page !== 'violin')stopViolin();
   if(page !== 'circle')stopCircle();
@@ -1247,6 +1251,31 @@ for(let midi=36;midi<=84;midi++)for(const id of ['vocalLow','vocalHigh']){
 $('vocalLow').value='48';$('vocalHigh').value='76';vocalChoose();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVocal();});
 
+</script>
+
+<script>
+var pitchPianoVoices=[];
+function stopPitchPiano(){
+ for(const voice of pitchPianoVoices){try{voice.osc.stop();}catch(e){}}
+ pitchPianoVoices=[];
+}
+function playPitchPiano(midi){
+ audio();stopPitchPiano();
+ const t=ctx.currentTime+0.01,f=440*Math.pow(2,(midi-69)/12);
+ const partials=[[1,0.17,1.8],[2,0.065,0.9],[3,0.032,0.55],[4,0.015,0.35],[5,0.008,0.22]];
+ for(const [harmonic,volume,duration] of partials){
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type='sine';osc.frequency.value=f*harmonic;
+  gain.gain.setValueAtTime(0.0001,t);
+  gain.gain.exponentialRampToValueAtTime(volume,t+0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001,t+duration);
+  osc.connect(gain);gain.connect(ctx.destination);
+  const voice={osc,gain};pitchPianoVoices.push(voice);
+  osc.onended=()=>{osc.disconnect();gain.disconnect();pitchPianoVoices=pitchPianoVoices.filter(v=>v!==voice);};
+  osc.start(t);osc.stop(t+duration+0.02);
+ }
+ $('pitchPianoNote').textContent=['C','C♯ / D♭','D','D♯ / E♭','E','F','F♯ / G♭','G','G♯ / A♭','A','A♯ / B♭','B'][midi%12]+' '+(Math.floor(midi/12)-1)+' · '+f.toFixed(2)+' Hz';
+}
 </script>
 </body>
 </html>
