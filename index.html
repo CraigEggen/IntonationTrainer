@@ -177,7 +177,7 @@ small {color:var(--muted);}
 <label>Lowest note: <select id="violinLow"></select></label>
 <label>Highest note: <select id="violinHigh"></select></label><br>
 <label>Scale: <select id="violinScaleType"><optgroup label="Diatonic modes"><option value="major">Ionian (major)</option><option value="dorian">Dorian</option><option value="phrygian">Phrygian</option><option value="lydian">Lydian</option><option value="mixolydian">Mixolydian</option><option value="aeolian">Aeolian (natural minor)</option><option value="locrian">Locrian</option></optgroup><optgroup label="Other minor scales"><option value="harmonicMinor">Harmonic minor</option><option value="classicalMelodicMinor">Melodic minor (classical)</option><option value="melodicMinor">Melodic minor (jazz)</option></optgroup><optgroup label="Pentatonic"><option value="majorPent">Major pentatonic (1–2–3–5–6)</option><option value="minorPent">Minor pentatonic (1–♭3–4–5–♭7)</option></optgroup></select></label><br>
-<label>Pattern: <select id="violinPattern"><option value="scale">Straight scale</option><option value="thirds">Diatonic thirds (Do–Mi–Re–Fa…)</option><option value="groups">Four-note groups (Do–Re–Mi–Do, Re–Mi–Fa–Re…)</option><option value="turns">Turning groups (1–3–2–1)</option><option value="triads">Diatonic triads (1–3–5; short–short–long)</option></select></label><br>
+<label>Pattern: <select id="violinPattern"><option value="scale">Straight scale</option><option value="thirds">Diatonic thirds (Do–Mi–Re–Fa…)</option><option value="groups">Four-note groups (Do–Re–Mi–Do, Re–Mi–Fa–Re…)</option><option value="turns">Turning groups (1–3–2–1)</option><option value="triads">Diatonic triads (1–3–5; short–short–long)</option><option value="sixths">Diatonic sixths (1–6, 2–7)</option><option value="inverted">Inverted triad fragments (3–5–1)</option><option value="sevenths">Seventh arpeggios (1–3–5–7)</option><option value="neighbors">Neighbor tones (1–2–1–7 below)</option><option value="fourths">Broken fourths (1–4, 2–5)</option><option value="repeated">Repeated notes (1–1–2–2)</option></select></label><br>
 <label>Tempo: <input id="violinTempo" type="number" min="30" max="240" value="70" style="width:80px"> BPM</label>
 <label>Tempo progression: <select id="violinRamp"><option value="off">Off</option><option value="on">On</option></select></label>
 <label>Change per route: <input id="violinRampStep" type="number" min="-30" max="30" value="2" style="width:65px"> BPM</label>
@@ -945,13 +945,19 @@ function violinScaleInRange(pc,low,high,steps=violinScaleSteps){
 }
 function violinPatternPath(path,pattern){
  if(pattern==='scale')return [...path];
+ if(pattern==='repeated')return path.flatMap(n=>[n,n]);
  const result=[];
+ if(pattern==='neighbors'){for(let i=1;i+1<path.length;i++)result.push(path[i],path[i+1],path[i],path[i-1]);return result;}
  // Apply each motif to the actual travel direction, not merely to an ascending list.
  for(let i=0;i+2<path.length;i++){
   if(pattern==='thirds')result.push(path[i],path[i+2]);
   else if(pattern==='groups')result.push(path[i],path[i+1],path[i+2],path[i]);
   else if(pattern==='turns')result.push(path[i],path[i+2],path[i+1],path[i]);
   else if(pattern==='triads'&&i+4<path.length)result.push(path[i],path[i+2],path[i+4]);
+  else if(pattern==='sixths'&&i+5<path.length)result.push(path[i],path[i+5]);
+  else if(pattern==='fourths'&&i+3<path.length)result.push(path[i],path[i+3]);
+  else if(pattern==='inverted'&&i+4<path.length)result.push(path[i+2],path[i+4],path[i]);
+  else if(pattern==='sevenths'&&i+6<path.length)result.push(path[i],path[i+2],path[i+4],path[i+6]);
  }
  // End each run at its actual endpoint so transitions remain clearly audible.
  // Patterned routes contain only complete rhythmic motifs.
@@ -1011,7 +1017,7 @@ function violinValidate(){
  const tempo=Number($('violinTempo').value),beats=Number($('violinBeats').value),low=Number($('violinLow').value),high=Number($('violinHigh').value);
  const {notes,scale,home}=violinBuildSequence();
  const pattern=$('violinPattern').value;
- if(['turns','triads'].includes(pattern)&&$('violinBeats').dataset.lastPattern!==pattern)$('violinBeats').value='0.5';
+ if($('violinBeats').dataset.lastPattern!==pattern){if(['turns','triads','sixths','inverted','neighbors','fourths','repeated'].includes(pattern))$('violinBeats').value='0.5';else if(pattern==='sevenths')$('violinBeats').value='0.25';}
  $('violinBeats').dataset.lastPattern=pattern;
  const actualBeats=Number($('violinBeats').value);
  let error='';
