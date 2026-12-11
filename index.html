@@ -186,6 +186,7 @@ small {color:var(--muted);}
 <label>Repeat bottom note: <select id="violinRepeatBottom"><option value="no" selected>No</option><option value="yes">Yes</option></select> <small>(straight scales)</small></label><br>
 <label>Auto-advance: <select id="violinAdvance"><option value="off" selected>Off — stay in key</option><option value="fifths">Circle of fifths</option><option value="fourths">Circle of fourths</option><option value="chromatic">Chromatic</option></select></label><br>
 <label>Routes per key: <select id="violinCycles"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select></label>
+<label>Reset between routes: <select id="violinReset"><option value="0" selected>Off</option><option value="2">2 beats</option><option value="4">4 beats</option><option value="8">8 beats</option></select></label><br>
 <label>Transition pause: <select id="violinPause"><option value="0">0 beats</option><option value="2">2 beats</option><option value="4" selected>4 beats</option><option value="8">8 beats</option></select></label><br>
 <label>Repeat: <select id="violinRepeat"><option value="loop" selected>Loop continuously</option><option value="once">Once, then stop</option></select></label><br>
 <label>Drone: <select id="violinDrone"><option value="tonic" selected>Tonic</option><option value="fifth">Tonic + fifth</option><option value="off">Off</option></select></label>
@@ -1010,7 +1011,7 @@ function violinValidate(){
  $('violinStart').disabled=!!error||!!violinSettings;
  return !error;
 }
-['violinRepeatBottom','violinRepeatTop','violinScaleType','violinKey','violinLow','violinHigh','violinOctave','violinDirection','violinPattern','violinTempo','violinBeats','violinMeter','violinAdvance','violinCycles','violinPause'].forEach(id=>$(id).addEventListener('change',violinValidate));
+['violinRepeatBottom','violinRepeatTop','violinScaleType','violinKey','violinLow','violinHigh','violinOctave','violinDirection','violinPattern','violinTempo','violinBeats','violinMeter','violinAdvance','violinCycles','violinReset','violinPause'].forEach(id=>$(id).addEventListener('change',violinValidate));
 function violinStartDrone(s,at){
  if(s.drone==='off'||s.droneVolume<=0)return;
  const intervals=s.drone==='fifth'?[0,7]:[0];
@@ -1035,7 +1036,7 @@ function violinSchedule(at,slot){
  let keyIndex=0,keySlot=slot,routeSlots=s.notes.length*slotsPerNote;
  if(s.advanceStep!==0){
   const routes=s.keyRoutes||(s.keyRoutes=Array.from({length:12},(_,i)=>violinKeySequence(s,i)));
-  const lengths=routes.map(r=>r.notes.length*slotsPerNote*s.cycles+s.pause*steps);
+  const lengths=routes.map(r=>r.notes.length*slotsPerNote*s.cycles+(s.cycles-1)*s.reset*steps+s.pause*steps);
   const total=lengths.reduce((a,b)=>a+b,0);
   if(!total)return false;
   keyIndex=Math.floor(slot/total)*12;keySlot=slot%total;
@@ -1043,8 +1044,12 @@ function violinSchedule(at,slot){
   routeSlots=routes[keyIndex%12].notes.length*slotsPerNote;
   if(!routeSlots)return false;
  }
- const routeSlot=s.advanceStep===0?slot%routeSlots:keySlot%routeSlots;
- const inTransition=s.advanceStep!==0&&keySlot>=routeSlots*s.cycles;
+ const resetSlots=s.reset*steps,cycleSlots=routeSlots+resetSlots;
+ const routeIndex=Math.floor(keySlot/cycleSlots);
+ const routeSlot=keySlot%cycleSlots;
+ const transitionStart=routeSlots*s.cycles+(s.cycles-1)*resetSlots;
+ const inTransition=s.advanceStep!==0&&keySlot>=transitionStart;
+ const inReset=!inTransition&&routeSlot>=routeSlots;
  if(s.repeat==='once' && (s.advanceStep===0?slot>=routeSlots:keyIndex>=12)){
   const timeout=setTimeout(()=>{if(violinSettings===s)stopViolin();},Math.max(0,(at-ctx.currentTime)*1000));
   violinTimers.push(timeout);return false;
@@ -1059,10 +1064,15 @@ function violinSchedule(at,slot){
  const currentNotes=s.advanceStep===0?s.notes:s.currentNotes;
  const currentIndex=Math.floor(routeSlot/slotsPerNote);
  const note=currentNotes[currentIndex];
- const isBeat=slot%steps===0;
- if(isBeat)circleScheduleClick(at,Math.round(slot/steps)%s.meter===0);
+ const phase=s.reset>0?(inTransition?keySlot-transitionStart:inReset?routeSlot-routeSlots:routeSlot):slot;
+ const isBeat=phase%steps===0;
+ if(isBeat)circleScheduleClick(at,Math.floor(phase/steps)%s.meter===0);
+ if(inReset){
+  const beat=Math.floor((routeSlot-routeSlots)/steps);
+  violinTimers.push(setTimeout(()=>{if(violinSettings!==s)return;$('violinCurrent').textContent='Reset — prepare your bow';$('violinNext').textContent='Next: '+violinMidiName(currentNotes[0]);$('violinProgress').textContent='Reset · '+(beat+1)+' / '+s.reset+' beats';$('violinBeatsDisplay').textContent='';},Math.max(0,(at-ctx.currentTime)*1000)));return true;
+ }
  if(inTransition){
-  if(keySlot===routeSlots*s.cycles){
+  if(keySlot===transitionStart){
    const next=violinKeySequence(s,keyIndex+1);
    if(next.notes.length)playTone(circleFrequency(next.notes[0]),at,Math.max(0.2,beatSeconds*0.8),0.14*Math.max(0.4,s.noteVolume/100),'sine');
   }
@@ -1071,7 +1081,7 @@ function violinSchedule(at,slot){
    const next=violinKeySequence(s,keyIndex+1);
    $('violinCurrent').textContent='Next key: '+violinMidiName(next.home);
    $('violinNext').textContent='Starting note: '+violinMidiName(next.notes[0])+' · prepare for next route';
-   $('violinProgress').textContent='Transition · '+Math.floor((keySlot-routeSlots*s.cycles)/steps+1)+' / '+s.pause+' beats';
+   $('violinProgress').textContent='Transition · '+Math.floor((keySlot-transitionStart)/steps+1)+' / '+s.pause+' beats';
   },Math.max(0,(at-ctx.currentTime)*1000));
   violinTimers.push(timeout);return true;
  }
@@ -1082,8 +1092,8 @@ function violinSchedule(at,slot){
   $('violinCurrent').textContent='Play: '+violinMidiName(note)+' ('+circleFrequency(note).toFixed(1)+' Hz)';
   const next=currentNotes[(currentIndex+1)%currentNotes.length];
   $('violinNext').textContent='Next: '+violinMidiName(next);
-  $('violinProgress').textContent='Key '+(keyIndex%12+1)+'/12 · Route '+(Math.floor(keySlot/routeSlots)+1)+'/'+s.cycles+' · Note '+(currentIndex+1)+'/'+currentNotes.length;
-  $('violinBeatsDisplay').innerHTML=Array.from({length:s.meter},(_,i)=>'<span style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--border);border-radius:50%;background:'+(i===Math.floor(slot/steps)%s.meter?'#335c76':'#242a33')+'">'+(i+1)+'</span>').join('');
+  $('violinProgress').textContent='Key '+(keyIndex%12+1)+'/12 · Route '+(routeIndex+1)+'/'+s.cycles+' · Note '+(currentIndex+1)+'/'+currentNotes.length;
+  $('violinBeatsDisplay').innerHTML=Array.from({length:s.meter},(_,i)=>'<span style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--border);border-radius:50%;background:'+(i===Math.floor(phase/steps)%s.meter?'#335c76':'#242a33')+'">'+(i+1)+'</span>').join('');
  },Math.max(0,(at-ctx.currentTime)*1000));
  violinTimers.push(timeout);return true;
 }
@@ -1100,7 +1110,7 @@ function startViolin(){
  stopViolin();if(!violinValidate())return;
  if($('violinAdvance').value!=='off'){$('violinLow').value='55';$('violinHigh').value='83';}
  const {tonic,notes}=violinBuildSequence();
- violinSettings={tonic,notes,tempo:Number($('violinTempo').value),meter:Number($('violinMeter').value),beats:Number($('violinBeats').value),repeat:$('violinRepeat').value,drone:$('violinDrone').value,guide:$('violinGuide').value==='on',droneVolume:Number($('violinDroneVolume').value),noteVolume:Number($('violinNoteVolume').value),startPc:Number($('violinKey').value),low:55,high:83,octave:Number($('violinOctave').value),direction:$('violinDirection').value,pattern:$('violinPattern').value,repeatTop:$('violinRepeatTop').value==='yes',repeatBottom:$('violinRepeatBottom').value==='yes',scaleType:$('violinScaleType').value,advanceStep:({off:0,fifths:7,fourths:5,chromatic:1})[$('violinAdvance').value],cycles:Number($('violinCycles').value),pause:Number($('violinPause').value)};
+ violinSettings={tonic,notes,tempo:Number($('violinTempo').value),meter:Number($('violinMeter').value),beats:Number($('violinBeats').value),repeat:$('violinRepeat').value,drone:$('violinDrone').value,guide:$('violinGuide').value==='on',droneVolume:Number($('violinDroneVolume').value),noteVolume:Number($('violinNoteVolume').value),startPc:Number($('violinKey').value),low:55,high:83,octave:Number($('violinOctave').value),direction:$('violinDirection').value,pattern:$('violinPattern').value,repeatTop:$('violinRepeatTop').value==='yes',repeatBottom:$('violinRepeatBottom').value==='yes',scaleType:$('violinScaleType').value,advanceStep:({off:0,fifths:7,fourths:5,chromatic:1})[$('violinAdvance').value],cycles:Number($('violinCycles').value),reset:Number($('violinReset').value),pause:Number($('violinPause').value)};
  audio();stopPlayback();violinSlot=0;
  const s=violinSettings,beatSeconds=60/s.tempo;
  if(s.advanceStep!==0){s.notes=violinKeySequence(s,0).notes;s.currentNotes=s.notes;}
