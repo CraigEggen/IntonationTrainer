@@ -138,7 +138,7 @@ small {color:var(--muted);}
 <p><label>Notes per beat: <select id="circleSubdivision"><option value="1">1 (quarter notes)</option><option value="2">2 (eighth notes)</option><option value="3">3 (triplets)</option><option value="4">4 (sixteenth notes)</option></select></label></p>
 <p><label>Exercise preset: <select id="circlePreset"><option value="custom">Custom pattern</option></select></label></p>
 <p><label>Pattern (comma-separated): <input id="circlePattern" value="Do, Re, Mi, Fa" style="width:min(100%,400px)" spellcheck="false" aria-describedby="circlePatternHelp circlePatternFeedback"></label></p>
-<p><small id="circlePatternHelp">One entry per subdivision; presets can span several bars and repeat at their own bar boundary. Use Do, Ra, Re, Me, Mi, Fa, Fi, So, Le, La, Te, Ti; add 8 for the octave above (Do8, Re8), or -1 for the octave below (Ti-1, Do-1). Use - for silence. Use - for rests; patterns repeat at their full length.</small></p>
+<p><small id="circlePatternHelp">One entry per subdivision; presets can span several bars and repeat at their own bar boundary. Use Do, Ra, Re, Me, Mi, Fa, Fi, Se, So, Le, La, Te, Ti; add 8 for the octave above (Do8, Re8), or -1 for the octave below (Ti-1, Do-1). Use - for silence. Use - for rests; patterns repeat at their full length.</small></p>
 <p id="circlePatternFeedback" role="status" aria-live="polite"></p>
 <p><button type="button" id="circlePatternFill" onclick="circleFitPattern()">Fit pattern to meter</button></p>
 <label>Guide volume: <input type="range" id="circleGuideVolume" min="0" max="100" value="30"></label>
@@ -721,10 +721,10 @@ const circleDrone=createDroneManager(),violinDrone=createDroneManager();
 // Circle practice: schedule against AudioContext.currentTime to avoid metronome drift.
 const circleNames=['C','G','D','A','E','B','F♯','D♭','A♭','E♭','B♭','F'];
 const circlePitchClasses=[0,7,2,9,4,11,6,1,8,3,10,5];
-const circleSyllables={do:0,ra:1,re:2,me:3,mi:4,fa:5,fi:6,so:7,le:8,la:9,te:10,ti:11};
+const circleSyllables={do:0,ra:1,re:2,me:3,mi:4,fa:5,fi:6,se:6,so:7,le:8,la:9,te:10,ti:11};
 function circleParseNote(token){
  if(token==='-')return null;
- const match=/^(do|ra|re|me|mi|fa|fi|so|le|la|te|ti)(8|-1)?$/.exec(token);
+ const match=/^(do|ra|re|me|mi|fa|fi|se|so|le|la|te|ti)(8|-1)?$/.exec(token);
  if(!match)return undefined;
  return circleSyllables[match[1]]+(match[2]==='8'?12:match[2]==='-1'?-12:0);
 }
@@ -785,7 +785,7 @@ function circleScheduleBeat(at,beatNumber){
  const timeout=setTimeout(()=>{
   if(!circleSettings)return;
   const nextIndex=circleKeyIndex(bar+s.bars-(bar%s.bars));
-  $('circleKey').textContent=s.resolution?('Dominant: '+circleNames[index]+'7 → '+circleNames[resolvingIndex]):('Current key: '+circleNames[index]+(s.seventhCycle?' · '+circleSeventhNames[Math.floor((bar%s.bars)/2)]:''));
+  $('circleKey').textContent=s.resolution?('Dominant: '+circleNames[index]+'7 → '+circleNames[resolvingIndex]):('Current key: '+circleNames[index]+(s.seventhCycle?' · '+circleSeventhNames[Math.floor((bar%s.bars)/2)]:s.modalCycle?' · '+circleModeNames[Math.floor((bar%s.bars)/2)]:''));
   $('circleStatus').textContent=`Bar ${bar+1} · Beat ${beat+1}/${s.meter} · ${s.tempo} BPM`;
   $('circleNext').textContent=s.resolution?('Next: '+circleNames[resolvingIndex]+'7 → '+circleNames[(resolvingIndex+11)%12]):('Next key: '+circleNames[nextIndex]);
   $('circleBeats').innerHTML=Array.from({length:s.meter},(_,i)=>`<span style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--border);border-radius:50%;background:${i===beat?'#335c76':'#242a33'}">${i+1}</span>`).join('');
@@ -803,7 +803,9 @@ function circleTick(){
 }
 function circlePatternTokens(){return $('circlePattern').value.split(',').map(x=>x.trim().toLowerCase());}
 const circleSeventhNames=["Major 7","Dominant 7","Minor 7","Half diminished","Fully diminished"];
+const circleModeNames=["Lydian","Ionian","Mixolydian","Dorian","Aeolian","Phrygian","Locrian"];
 const circlePresets={
+ 'modal-cycle':{name:'Modal brightness cycle (Lydian → Locrian)',notes:'Do Re Mi Fi So La Ti Do8 Ti La So Fi Mi Re Do - Do Re Mi Fa So La Ti Do8 Ti La So Fa Mi Re Do - Do Re Mi Fa So La Te Do8 Te La So Fa Mi Re Do - Do Re Me Fa So La Te Do8 Te La So Fa Me Re Do - Do Re Me Fa So Le Te Do8 Te Le So Fa Me Re Do - Do Ra Me Fa So Le Te Do8 Te Le So Fa Me Ra Do - Do Ra Me Fa Se Le Te Do8 Te Le Se Fa Me Ra Do -',meter:4,subdivision:2,cycle:true},
  'seventh-cycle':{name:'Seventh chord cycle (maj7, dom7, m7, ø7, dim7)',notes:'Do Mi So Ti Do8 Ti So Mi Do - - - Do Mi So Te Do8 Te So Mi Do - - - Do Me So Te Do8 Te So Me Do - - - Do Me Fi Te Do8 Te Fi Me Do - - - Do Me Fi La Do8 La Fi Me Do - - -',meter:3,subdivision:2,cycle:true},
  'warmup-154321':{name:'Descending 1–5–4–3–2–1',notes:'Do So Fa Mi Re Do',meter:3,subdivision:2},
  'triad':{name:'Major arpeggio 1–3–5–3–1',notes:'Do Mi So Mi Do',meter:3,subdivision:2},
@@ -836,10 +838,11 @@ function circleApplyPreset(){
 }
 function circleUpdateResolutionUI(){
  const special=$('circlePreset').value==='resolution';
- const cycle=$('circlePreset').value==='seventh-cycle';
+ const modal=$('circlePreset').value==='modal-cycle';
+ const cycle=modal||$('circlePreset').value==='seventh-cycle';
  $('circleBars').disabled=special||cycle;$('circleDirection').disabled=special;
  $('circleDrone').disabled=cycle;
- if(cycle){$('circleBars').value='10';$('circleDrone').value='tonic';}
+ if(cycle){$('circleBars').value=modal?'14':'10';$('circleDrone').value='tonic';}
  $('circleResolutionHelp').style.display=special?'block':'none';
  if(special){$('circleBars').value='1';$('circleDirection').value='down';}
 }
@@ -880,7 +883,7 @@ function startCircle(){
  const resolution=$('circlePreset').value==='resolution';
  if(resolution && (Number($('circleMeter').value)!==3 || Number($('circleSubdivision').value)!==2 || raw.join(' ')!=='do mi so te la fa')){alert('Select the Dominant resolution preset again to restore its six eighth-note pattern.');return;}
  if($('circleGuide').checked && circlePatternError()){alert(circlePatternError());circleUpdatePatternFeedback();return;}
- circleSettings={tempo,bars,meter:Number($('circleMeter').value),direction:$('circleDirection').value,start:Number($('circleStart').value),register:$('circleRegister').value,drone:$('circleDrone').value,volume:Number($('circleVolume').value),guide:$('circleGuide').checked,subdivision:Number($('circleSubdivision').value),guideVolume:Number($('circleGuideVolume').value),pattern:raw.map(circleParseNote),patternBars:raw.length/(Number($('circleMeter').value)*Number($('circleSubdivision').value)),resolution,seventhCycle:$('circlePreset').value==='seventh-cycle'};
+ circleSettings={tempo,bars,meter:Number($('circleMeter').value),direction:$('circleDirection').value,start:Number($('circleStart').value),register:$('circleRegister').value,drone:$('circleDrone').value,volume:Number($('circleVolume').value),guide:$('circleGuide').checked,subdivision:Number($('circleSubdivision').value),guideVolume:Number($('circleGuideVolume').value),pattern:raw.map(circleParseNote),patternBars:raw.length/(Number($('circleMeter').value)*Number($('circleSubdivision').value)),resolution,seventhCycle:$('circlePreset').value==='seventh-cycle',modalCycle:$('circlePreset').value==='modal-cycle'};
  audio();stopPlayback();circleBeatIndex=0;circleNextTime=ctx.currentTime+0.08;
  $('circleStartButton').disabled=true;$('circleStopButton').disabled=false;
  document.querySelectorAll('#circleOptions input,#circleOptions select').forEach(el=>el.disabled=true);
