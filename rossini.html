@@ -5,7 +5,7 @@ const group=(bases,offsets,d,trip=false)=>bases.map(b=>({notes:offsets.map(x=>b+
 const single=(n,d=4)=>({notes:[n],d});
 const exercises=[
  [...seq(0,11).map(n=>single(n)),...seq(11,0).map(n=>single(n))],
- [...group(seq(0,8),[0,1,2],1/3,true),single(9),...group(seq(8,0),[0,1,2],1/3,true),single(0)],
+ [...group(seq(0,8),[0,1,2],1/3,true),single(9),...group(seq(9,0),[0,1,2],1/3,true),single(0)],
  [...group(seq(0,8),[0,2,3,2],.25),single(9),...group(seq(7,0),[2,4,5,4],.25),single(0)],
  [...[0,1,2,3,4,5,6,7].flatMap(b=>[...group([b],[0,1,2,3],.25),single(b+4,1)]),...[11,10,9,8,7,6,5,4].flatMap(b=>[...group([b],[0,-1,-2,-3],.25),single(b-4,1)])],
  [...group([0,2,1,3,2,4,3,5,4,6,5,7,6,8,7,9,8,10],[0,1,0],.25),single(9,2),...group([9,11,8,10,7,9,6,8,5,7,4,6,3,5,2,4,1,3],[0,1,0],.25),single(0)]
