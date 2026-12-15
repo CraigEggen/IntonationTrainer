@@ -785,7 +785,7 @@ function circleScheduleBeat(at,beatNumber){
  const timeout=setTimeout(()=>{
   if(!circleSettings)return;
   const nextIndex=circleKeyIndex(bar+s.bars-(bar%s.bars));
-  $('circleKey').textContent=s.resolution?('Dominant: '+circleNames[index]+'7 → '+circleNames[resolvingIndex]):('Current key: '+circleNames[index]);
+  $('circleKey').textContent=s.resolution?('Dominant: '+circleNames[index]+'7 → '+circleNames[resolvingIndex]):('Current key: '+circleNames[index]+(s.seventhCycle?' · '+circleSeventhNames[Math.floor((bar%s.bars)/2)]:''));
   $('circleStatus').textContent=`Bar ${bar+1} · Beat ${beat+1}/${s.meter} · ${s.tempo} BPM`;
   $('circleNext').textContent=s.resolution?('Next: '+circleNames[resolvingIndex]+'7 → '+circleNames[(resolvingIndex+11)%12]):('Next key: '+circleNames[nextIndex]);
   $('circleBeats').innerHTML=Array.from({length:s.meter},(_,i)=>`<span style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--border);border-radius:50%;background:${i===beat?'#335c76':'#242a33'}">${i+1}</span>`).join('');
@@ -802,7 +802,9 @@ function circleTick(){
  if(circleDisplayTimers.length>20)circleDisplayTimers=circleDisplayTimers.slice(-10);
 }
 function circlePatternTokens(){return $('circlePattern').value.split(',').map(x=>x.trim().toLowerCase());}
+const circleSeventhNames=["Major 7","Dominant 7","Minor 7","Half diminished","Fully diminished"];
 const circlePresets={
+ 'seventh-cycle':{name:'Seventh chord cycle (maj7, dom7, m7, ø7, dim7)',notes:'Do Mi So Ti Do8 Ti So Mi Do - - - Do Mi So Te Do8 Te So Mi Do - - - Do Me So Te Do8 Te So Me Do - - - Do Me Fi Te Do8 Te Fi Me Do - - - Do Me Fi La Do8 La Fi Me Do - - -',meter:3,subdivision:2,cycle:true},
  'warmup-154321':{name:'Descending 1–5–4–3–2–1',notes:'Do So Fa Mi Re Do',meter:3,subdivision:2},
  'triad':{name:'Major arpeggio 1–3–5–3–1',notes:'Do Mi So Mi Do',meter:3,subdivision:2},
  'dominant':{name:'Dominant seventh 1–3–5–♭7–5–3–1',notes:'Do Mi So Te So Mi Do',meter:4,subdivision:2},
@@ -827,13 +829,17 @@ function circleApplyPreset(){
  const tokens=p.notes.split(' '),perBar=p.meter*p.subdivision;
  const bars=Math.ceil(tokens.length/perBar);
  $('circlePattern').value=[...tokens,...Array(bars*perBar-tokens.length).fill('-')].join(', ');
- $('circleBars').value=String(p.special?1:Math.max(bars,Number($('circleBars').value)));
+ $('circleBars').value=String(p.special?1:p.cycle?bars:Math.max(bars,Number($('circleBars').value)));
  if(p.special)$('circleDirection').value='down';
+ if(p.cycle)$('circleDrone').value='tonic';
  $('circleGuide').checked=true;circleUpdateResolutionUI();circleUpdatePatternFeedback();
 }
 function circleUpdateResolutionUI(){
  const special=$('circlePreset').value==='resolution';
- $('circleBars').disabled=special;$('circleDirection').disabled=special;
+ const cycle=$('circlePreset').value==='seventh-cycle';
+ $('circleBars').disabled=special||cycle;$('circleDirection').disabled=special;
+ $('circleDrone').disabled=cycle;
+ if(cycle){$('circleBars').value='10';$('circleDrone').value='tonic';}
  $('circleResolutionHelp').style.display=special?'block':'none';
  if(special){$('circleBars').value='1';$('circleDirection').value='down';}
 }
@@ -858,6 +864,7 @@ function circleUpdatePatternFeedback(){
 }
 function circleFitPattern(){
  const required=Number($('circleMeter').value)*Number($('circleSubdivision').value);
+ $('circlePreset').value='custom';circleUpdateResolutionUI();
  const raw=circlePatternTokens().filter(x=>circleParseNote(x)!==undefined);
  const fallback=['do','re','mi','fa','so','la','ti','do'];
  $('circlePattern').value=Array.from({length:Math.max(required,Math.ceil(raw.length/required)*required)},(_,i)=>raw[i]||'-').map(x=>x==='-'?'-':x[0].toUpperCase()+x.slice(1)).join(', ');
@@ -873,7 +880,7 @@ function startCircle(){
  const resolution=$('circlePreset').value==='resolution';
  if(resolution && (Number($('circleMeter').value)!==3 || Number($('circleSubdivision').value)!==2 || raw.join(' ')!=='do mi so te la fa')){alert('Select the Dominant resolution preset again to restore its six eighth-note pattern.');return;}
  if($('circleGuide').checked && circlePatternError()){alert(circlePatternError());circleUpdatePatternFeedback();return;}
- circleSettings={tempo,bars,meter:Number($('circleMeter').value),direction:$('circleDirection').value,start:Number($('circleStart').value),register:$('circleRegister').value,drone:$('circleDrone').value,volume:Number($('circleVolume').value),guide:$('circleGuide').checked,subdivision:Number($('circleSubdivision').value),guideVolume:Number($('circleGuideVolume').value),pattern:raw.map(circleParseNote),patternBars:raw.length/(Number($('circleMeter').value)*Number($('circleSubdivision').value)),resolution};
+ circleSettings={tempo,bars,meter:Number($('circleMeter').value),direction:$('circleDirection').value,start:Number($('circleStart').value),register:$('circleRegister').value,drone:$('circleDrone').value,volume:Number($('circleVolume').value),guide:$('circleGuide').checked,subdivision:Number($('circleSubdivision').value),guideVolume:Number($('circleGuideVolume').value),pattern:raw.map(circleParseNote),patternBars:raw.length/(Number($('circleMeter').value)*Number($('circleSubdivision').value)),resolution,seventhCycle:$('circlePreset').value==='seventh-cycle'};
  audio();stopPlayback();circleBeatIndex=0;circleNextTime=ctx.currentTime+0.08;
  $('circleStartButton').disabled=true;$('circleStopButton').disabled=false;
  document.querySelectorAll('#circleOptions input,#circleOptions select').forEach(el=>el.disabled=true);
