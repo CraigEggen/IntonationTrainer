@@ -1347,6 +1347,7 @@ function refreshSoloDrone(){
  $('soloDroneStatus').textContent=soloDroneNames[soloDroneRoot]+'3 · '+intervals.map(i=>soloDroneNames[(soloDroneRoot+i)%12]).join(' + ');
 }
 function startSoloDrone(pc){
+ if(soloDroneRoot===pc){stopSoloDrone();return;}
  audio();stopPlayback();soloDroneRoot=pc;
  for(let i=0;i<12;i++){const b=$('soloDrone'+i);b.setAttribute('aria-pressed',String(i===pc));b.style.outline=i===pc?'2px solid currentColor':'';}
  $('soloDroneStop').disabled=false;refreshSoloDrone();
