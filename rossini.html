@@ -4,7 +4,7 @@ const seq=(a,b)=>Array.from({length:Math.abs(b-a)+1},(_,i)=>a+i*Math.sign(b-a));
 const group=(bases,offsets,d,trip=false)=>bases.map(b=>({notes:offsets.map(x=>b+x),d,trip}));
 const single=(n,d=4)=>({notes:[n],d});
 // Exercise 6: signed accidentals are attached to individual scale degrees.
-const ornament=(b,upper=0,lower=0,acc=0)=>({notes:[{n:b,a:acc},{n:b+1,a:upper},{n:b,a:acc},{n:b-1,a:lower},{n:b,a:acc}],d:[.75,.125,.125,.125,.25]});
+const ornament=(b,upper=0,lower=0,acc=0)=>({notes:[{n:b,a:acc},{n:b+1,a:upper},{n:b,a:acc},{n:b-1,a:lower},{n:b,a:acc}],d:[.375,.125,.125,.125,.25]});
 const sixUp=[[0],[2],[1,0,1],[3],[2],[4,0,1],[3],[5,-1],[4,0,1],[6,-0,0,-1],[5,0,1],[7],[6],[8,0,1],[7],[9,0,1],[8,0,1],[10]];
 const sixDown=[[9],[7],[8,0,1],[6],[7],[5,0,1],[6],[4,0,1],[5,-1],[3],[4,0,1],[2],[3],[1,0,1],[2]];
 const exercises=[
