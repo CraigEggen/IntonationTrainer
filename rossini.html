@@ -61,7 +61,7 @@ miller.push(
  [sixteenths([4,2,0,2,7,4,2,4,9,7,4,7,11,9,7,9]),single(0,4)],
  [eighths([0,7,1,8,2,9,3,10,4,11,3,10,2,9,1,8]),single(7,4)],
  [single(0,1),eighths([1,0,2,0,3,0,4,0,5,0,6,0]),{...single(7,1.5),breath:true},single(7,.5),eighths([6,7,5,7,4,7,3,7,2,7,1,6]),single(7,1),single(0,1)],
- [single(0,1),eighths([chrom(1,-1),0,1,0,chrom(2,-1),0,2,0,3,0,chrom(4,-1),0,4,0,chrom(5,-1),0,5,0,6,0,chrom(7,-1),0,7,0]),{notes:[7,7],d:[2,.5],tied:true,breath:true},eighths([7,6,7,chrom(5,1),7,5,7,chrom(5,-1),7,4,7,chrom(3,1),7,3,7,2,7,chrom(2,-1),7,1,7,chrom(1,-1),7]),single(0,3)]
+ [single(0,1),eighths([chrom(1,-1),0,1,0,chrom(2,-1),0,2,0,3,0,chrom(4,-1),0,4,0,chrom(5,-1),0,5,0,chrom(6,-1),0,chrom(6,0),0,7,0]),{notes:[7,7],d:[2,.5],tied:true,breath:true},eighths([7,6,7,chrom(5,1),7,5,7,chrom(5,-1),7,4,7,chrom(3,1),7,3,7,2,7,chrom(2,-1),7,1,7,chrom(1,-1),7]),single(0,3)]
 );
 exercises.push(...miller);
 const exerciseName=i=>i>=12?'3.'+(i-11):i===8?'6b':i===9?'9':i===10?'10':i===11?'11':String(i+1);
