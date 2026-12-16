@@ -44,6 +44,25 @@ const miller=[
  [...[0,1,2].map(()=>mg([0,1,2,3,2,1],1/6,{tuplet:6,accent:true})),single(0,3)],
  [...[4,3,2,1].map(b=>mg([b,b+1,b],1/3,{tuplet:3})),single(0,4)]
 ];
+// Miller 3.13–3.24, pp.45–47, normalized to C.
+const sixteenths=notes=>mg(notes,.25);
+const eighths=notes=>mg(notes,.5);
+const triplets=bases=>bases.map(b=>mg([b,b+1,b+2],1/3,{tuplet:3}));
+const chrom=(n,a=0)=>({n,a});
+miller.push(
+ [sixteenths([0,1,2,3,4,3,2,1]),sixteenths([0,1,2,3]),sixteenths([4,3,2,1]),single(0,4)],
+ [sixteenths([0,1,2,3,4,3,2,1]),sixteenths([0,1,2,3,4,5,6,7]),sixteenths([8,7,6,5,4,3,2,1]),single(0,2)],
+ [...triplets(seq(0,6)),single(7,1)],
+ ...[[...triplets(seq(5,0)),mg([-1,0,-1],1/3,{tuplet:3}),single(-2,1)]],
+ [sixteenths([0,1,2,3,4,3,2,1]),sixteenths([0,1,2,3,4,5,6,7]),sixteenths([8,7,8,7,8,7,8,7,8,7,6,5,4,3,2,1]),single(0,4)],
+ [sixteenths([7,4,2,0,4,2,0,-3,2,0,-3,-5]),single(0,3)],
+ [...[0,2,4,7,6,5,4,3,2,1].map(b=>mg([b,b+1,b],1/3,{tuplet:3})),single(0,2)],
+ [mg([2,3],2),mg([2,3,2,3],1),eighths([2,3,2,3,2,3,2,3]),...[0,1,2,3].map(()=>mg([2,3,2],1/3,{tuplet:3})),sixteenths(Array.from({length:16},(_,i)=>2+i%2)),single(2,4)],
+ [sixteenths([2,0,-2,0,5,2,0,2,7,5,2,5,9,7,5,7]),single(-2,4)],
+ [eighths([0,7,1,8,2,9,3,10,4,11,3,10,2,9,1,8]),single(7,4)],
+ [single(0,1),eighths([1,0,2,0,3,0,4,0,5,0,6,0]),{...single(7,1.5),breath:true},single(7,.5),eighths([6,7,5,7,4,7,3,7,2,7,1,6]),single(7,1),single(0,1)],
+ [single(0,1),eighths([chrom(1,-1),0,1,0,chrom(2,-1),0,2,0,3,0,chrom(4,-1),0,4,0,chrom(5,-1),0,5,0,6,0,chrom(7,-1),0,7,0]),{notes:[7,7],d:[2,.5],tied:true,breath:true},eighths([7,chrom(6,1),7,6,7,5,7,chrom(5,-1),7,4,7,chrom(3,1),7,3,7,2,7,chrom(2,-1),7,1,7,chrom(1,-1),7]),single(7,2),single(0,3)]
+);
 exercises.push(...miller);
 const exerciseName=i=>i>=12?'3.'+(i-11):i===8?'6b':i===9?'9':i===10?'10':i===11?'11':String(i+1);
 function midi(root,n){const a=typeof n==="object"?n.a:0;n=typeof n==="object"?n.n:n;return root+12*Math.floor(n/7)+scale[(n%7+7)%7]+a}
@@ -53,7 +72,7 @@ function abc(i,k){if(i>=12)return 'X:1\nT:Miller '+exerciseName(i)+'\nM:none\nL:
 let visual=null;
 function render(i,k){const root=roots[k]+Number($('oct').value);const ns=exercises[i].flatMap(g=>g.notes.map(n=>midi(root,n)));$('status').textContent='Exercise '+exerciseName(i)+' · '+keys[k]+' · '+label(Math.min(...ns))+'–'+label(Math.max(...ns));if(window.ABCJS)visual=ABCJS.renderAbc('score',abc(i,k),{responsive:'resize',visualTranspose:roots[k]-48,wrap:{minSpacing:1.5,maxSpacing:2.5,preferredMeasuresPerLine:4}})[0];else $('score').textContent='Notation library unavailable.'}
 keys.forEach((k,i)=>$('key').add(new Option(k,i)));$('key').value=0;
-function populate(){ $('preview').replaceChildren();const ids=$('collection').value==='miller'?seq(12,23):[0,1,2,3,4,5,8,6,7,9,10,11];ids.forEach(i=>$('preview').add(new Option('Exercise '+exerciseName(i),i))); }
+function populate(){ $('preview').replaceChildren();const ids=$('collection').value==='miller'?seq(12,35):[0,1,2,3,4,5,8,6,7,9,10,11];ids.forEach(i=>$('preview').add(new Option('Exercise '+exerciseName(i),i))); }
 populate();$('collection').onchange=()=>{stop();populate();render(+$('preview').value,+$('key').value)};
 function repeatTempo(base,mode,up,down,r){let bpm=base;for(let i=0;i<r;i++)bpm=Math.max(20,Math.min(240,bpm+(mode==='off'?0:mode==='zigzag'&&i%2===1?-down:up)));return bpm;}
 let ctx,run=0,voices=[],timers=[];function stop(){run++;timers.forEach(clearTimeout);timers=[];voices.forEach(o=>{try{o.stop()}catch{}});voices=[];$('start').disabled=false}
