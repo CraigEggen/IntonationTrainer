@@ -13,12 +13,14 @@ const exercises=[
  [...group(seq(0,8),[0,2,3,2],.25),single(9),...group(seq(7,-1),[2,4,5,4],.25),single(0)],
  [...[0,1,2,3,4,5,6,7].flatMap(b=>[...group([b],[0,1,2,3],.25),single(b+4,1)]),...[11,10,9,8,7,6,5,4].flatMap(b=>[...group([b],[0,-1,-2,-3],.25),single(b-4,1)])],
  [...group([0,2,1,3,2,4,3,5,4,6,5,7,6,8,7,9,8,10],[0,1,0],.25),single(9,2),...group([9,11,8,10,7,9,6,8,5,7,4,6,3,5,2,4,1,3],[0,1,0],.25),single(0)],
- [...sixUp.map(x=>ornament(...x)),single(9,2),...sixDown.map(x=>ornament(...x)),single(0,2)]
+ [...sixUp.map(x=>ornament(...x)),single(9,2),...sixDown.map(x=>ornament(...x)),single(0,2)],
+ [...[0,1,2,3,4,3,2,1,0].map(b=>({notes:seq(b,b+7),d:[.5,.25,.25,.25,.25,.25,.25,2]}))],
+ [...[7,8,9,10,11,12,11,10,9,8].map(b=>({notes:seq(b,b-7),d:.25,articulated:true})),{notes:seq(7,1),d:[.5,.25,.25,.25,.25,.25,.25],articulated:true},single(0)]
 ];
 function midi(root,n){const a=typeof n==="object"?n.a:0;n=typeof n==="object"?n.n:n;return root+12*Math.floor(n/7)+scale[(n%7+7)%7]+a}
 function label(n){return names[(n%12+12)%12]+(Math.floor(n/12)-1)}
 function abcNote(n){const a=typeof n==='object'?(n.a===1?'^':n.a===-1?'_':'='):'';n=typeof n==='object'?n.n:n;const s='CDEFGAB'[(n%7+7)%7],o=Math.floor(n/7);return a+(o===0?s:o>=1?s.toLowerCase()+"'".repeat(o-1):s+','.repeat(-o))}
-function abc(i,k){if(i===5)return 'X:1\nT:Exercise 6\nM:none\nL:1/32\nK:C clef=treble-8\n'+exercises[i].map((g,j)=>{const notes=g.notes.map((n,q)=>abcNote(n)+((Array.isArray(g.d)?g.d[q]:g.d)*8)).join('');return notes+([5,11,18,25].includes(j)?' |\n':' ')}).join('')+' |]';return 'X:1\nT:Exercise '+(i+1)+'\nM:none\nL:1/4\nK:C clef=treble-8\n'+exercises[i].map(g=>(g.trip?'(3':'')+(g.notes.length>1?'(':'')+g.notes.map(n=>abcNote(n)+(g.trip?'/2':g.d===.25?'/4':g.d===1?'':g.d)).join(g.notes.length>1?'':' ')+(g.notes.length>1?')':'')).map((s,j)=>i===4&&j===19?'|\n'+s:s).join(' ')+' |]'}
+function abc(i,k){if(i>=5)return 'X:1\nT:Exercise '+(i+1)+'\nM:none\nL:1/32\nK:C clef=treble-8\n'+exercises[i].map((g,j)=>{const notes=g.notes.map((n,q)=>(g.articulated?'.':'')+abcNote(n)+((Array.isArray(g.d)?g.d[q]:g.d)*8)).join('');const breaks=i===5?[5,11,18,25]:i===6?[2,5]:[3,7];return (i>=6&&g.notes.length>1?'('+notes+')':notes)+(breaks.includes(j)?' |\n':' ')}).join('')+' |]';return 'X:1\nT:Exercise '+(i+1)+'\nM:none\nL:1/4\nK:C clef=treble-8\n'+exercises[i].map(g=>(g.trip?'(3':'')+(g.notes.length>1?'(':'')+g.notes.map(n=>abcNote(n)+(g.trip?'/2':g.d===.25?'/4':g.d===1?'':g.d)).join(g.notes.length>1?'':' ')+(g.notes.length>1?')':'')).map((s,j)=>i===4&&j===19?'|\n'+s:s).join(' ')+' |]'}
 let visual=null;
 function render(i,k){const root=roots[k]+Number($('oct').value);const ns=exercises[i].flatMap(g=>g.notes.map(n=>midi(root,n)));$('status').textContent='Exercise '+(i+1)+' · '+keys[k]+' · '+label(Math.min(...ns))+'–'+label(Math.max(...ns));if(window.ABCJS)visual=ABCJS.renderAbc('score',abc(i,k),{responsive:'resize',visualTranspose:roots[k]-48,wrap:{minSpacing:1.5,maxSpacing:2.5,preferredMeasuresPerLine:4}})[0];else $('score').textContent='Notation library unavailable.'}
 keys.forEach((k,i)=>{for(const id of ['from','to'])$(id).add(new Option(k,i))});$('to').value=5;
