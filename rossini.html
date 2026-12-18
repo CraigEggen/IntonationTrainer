@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rossini Gorgheggi</title><script src="https://cdn.jsdelivr.net/npm/abcjs@6.4.4/dist/abcjs-basic-min.js"></script><style>body{background:#14171c;color:#e8edf3;font:17px system-ui;max-width:850px;margin:20px auto;padding:0 12px}a{color:#9fd5ff}button,select,input{font:inherit;background:#242a33;color:inherit;border:1px solid #586475;border-radius:5px;padding:8px;margin:4px}input[type=number]{width:70px}fieldset{border:1px solid #586475;margin:12px 0}#score{background:white;color:black;border-radius:6px;overflow:auto}.abcjs-highlight{fill:#0079c9!important}label{display:inline-block}small{color:#b4c0cf}</style><a href="index.html">← All trainers</a><h1>Vocal Agility Trainer</h1><p>Rossini and Miller · tenor sounding pitch</p><fieldset><legend>Exercises</legend><label>Collection <select id="collection"><option value="rossini">Rossini — Gorgheggi</option><option value="miller">Miller — Agility</option></select></label><label>Exercise <select id="preview"></select></label></fieldset><fieldset><legend>Practice settings</legend><label>Key <select id="key"></select></label><label id="scaleModeLabel">Scale mode <select id="scaleMode"></select></label><label>Octave <select id="oct"><option value="0">Tenor</option><option value="12">Written pitch</option><option value="-12">Lower octave</option></select></label><label>Quarter BPM <input id="tempo" type="number" min="20" max="240" value="80"></label><label>Count-in beats <input id="count" type="number" min="0" max="8" value="4"></label><label>Rest beats <input id="rest" type="number" min="0" max="16" value="4"></label><label>Repeats <input id="reps" type="number" min="1" max="100" value="1"></label><label><input type="checkbox" id="hold" checked>Hold final tempo until Stop</label><label>Tempo progression <select id="ramp"><option value="off">Off</option><option value="up">Increase each repeat</option><option value="zigzag">Alternate up / down</option></select></label><label>Up BPM <input id="up" type="number" min="1" max="60" value="10"></label><label>Down BPM <input id="down" type="number" min="1" max="60" value="5"></label><label>Metronome <select id="sub"><option value="1">Quarter notes</option><option value="2">Eighth notes</option><option value="4">Sixteenth notes</option></select></label><label>Sound <select id="mode"><option value="guide">Melody</option><option value="both">Melody + drone</option><option value="drone">Drone</option><option value="click">Metronome only</option></select></label><label><input type="checkbox" id="pitch" checked>Starting pitch</label></fieldset><button id="start">Start</button><button id="stop">Stop</button><p id="status" role="status"></p><div id="score"></div><p><small>Rhythmic convention: unmetered whole notes are held four quarter beats; unmarked groups of three eighths are treated as triplets in exercise 2. Transcription is provisional; exercise 6 uses mixed note durations and explicit chromatic accidentals.</small></p><script>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vocal Agility Trainer</title><script src="https://cdn.jsdelivr.net/npm/abcjs@6.4.4/dist/abcjs-basic-min.js"></script><style>body{background:#14171c;color:#e8edf3;font:17px system-ui;max-width:850px;margin:20px auto;padding:0 12px}a{color:#9fd5ff}button,select,input{font:inherit;background:#242a33;color:inherit;border:1px solid #586475;border-radius:5px;padding:8px;margin:4px}input[type=number]{width:70px}fieldset{border:1px solid #586475;margin:12px 0}#score{background:white;color:black;border-radius:6px;overflow:auto}.abcjs-highlight{fill:#0079c9!important}label{display:inline-block}small{color:#b4c0cf}</style><a href="index.html">← All trainers</a><h1>Vocal Agility Trainer</h1><p>Rossini, Miller and Handel</p><fieldset><legend>Exercises</legend><label>Collection <select id="collection"><option value="rossini">Rossini — Gorgheggi</option><option value="miller">Miller — Agility</option><option value="handel">Handel — For unto us a child is born</option></select></label><label>Exercise <select id="preview"></select></label></fieldset><fieldset><legend>Practice settings</legend><label>Key <select id="key"></select></label><label id="scaleModeLabel">Scale mode <select id="scaleMode"></select></label><label>Octave <select id="oct"><option value="0">Tenor</option><option value="12">Written pitch</option><option value="-12">Lower octave</option></select></label><label>Quarter BPM <input id="tempo" type="number" min="20" max="240" value="80"></label><label>Count-in beats <input id="count" type="number" min="0" max="8" value="4"></label><label>Rest beats <input id="rest" type="number" min="0" max="16" value="4"></label><label>Repeats <input id="reps" type="number" min="1" max="100" value="1"></label><label><input type="checkbox" id="hold" checked>Hold final tempo until Stop</label><label>Tempo progression <select id="ramp"><option value="off">Off</option><option value="up">Increase each repeat</option><option value="zigzag">Alternate up / down</option></select></label><label>Up BPM <input id="up" type="number" min="1" max="60" value="10"></label><label>Down BPM <input id="down" type="number" min="1" max="60" value="5"></label><label>Metronome <select id="sub"><option value="1">Quarter notes</option><option value="2">Eighth notes</option><option value="4">Sixteenth notes</option></select></label><label>Sound <select id="mode"><option value="guide">Melody</option><option value="both">Melody + drone</option><option value="drone">Drone</option><option value="click">Metronome only</option></select></label><label><input type="checkbox" id="pitch" checked>Starting pitch</label></fieldset><button id="start">Start</button><button id="stop">Stop</button><p id="status" role="status"></p><div id="score"></div><p id="handelSource" hidden><small>Handel, <em>Messiah</em>, HWV 56 — the six “born” melismas grouped by voice. Measure numbers follow the <a href="https://www.choralart.org/wp-content/uploads/2015/08/Handel-For_unto_us.pdf" target="_blank" rel="noopener">Charles H. Giffen / CPDL edition (2008)</a>. Source key: G major. Transposition preserves the original intervals and chromatic notes.</small></p><p id="rossiniSource"><small>Rhythmic convention: unmetered whole notes are held four quarter beats; unmarked groups of three eighths are treated as triplets in exercise 2. Transcription is provisional; exercise 6 uses mixed note durations and explicit chromatic accidentals.</small></p><script>
 const $=id=>document.getElementById(id), keys=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'], roots=[48,49,50,51,52,53,54,43,44,45,46,47], names=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 const scaleModes={
  major:{label:'Major (Ionian)',pitches:[0,2,4,5,7,9,11],abc:''},
@@ -80,7 +80,56 @@ miller.push(
  [single(0,1),eighths([chrom(1,-1),0,1,0,chrom(2,-1),0,2,0,3,0,chrom(4,-1),0,4,0,chrom(5,-1),0,5,0,chrom(6,-1),0,chrom(6,0),0,7,0]),{notes:[7,7],d:[2,.5],tied:true,breath:true},eighths([7,6,7,chrom(5,1),7,5,7,chrom(5,-1),7,4,7,chrom(3,1),7,3,7,2,7,chrom(2,-1),7,1,7,chrom(1,-1),7]),single(0,3)]
 );
 exercises.push(...miller);
-const exerciseName=i=>i>=12?'3.'+(i-11):i===8?'6b':i===9?'9':i===10?'10':i===11?'11':String(i+1);
+// Handel: six "born" melismas, G major, degrees relative to sounding G2.
+// Each bar begins with its original number of sixteenths; final quarter is the cadence.
+const handelStart=exercises.length;
+const handelRuns=[
+ {name:"Soprano — run 1 · mm. 14–18",clef:"treble",bars:[
+  {"notes":[16,15,16,17,16,17,15,16],"d":0.25},
+  {"notes":[14,13,14,15,14,16,15,16,17,16,17,18,17,18,16,17],"d":0.25},
+  {"notes":[15,14,15,16,15,17,16,17,18,17,18,19,18,19,17,18],"d":0.25},
+  {"notes":[16,15,16,17,16,18,17,18,19,18,19,20,19,20,21,22],"d":0.25},
+  {"notes":[20],"d":1}
+ ]},
+ {name:"Soprano — run 2 · mm. 74–78",clef:"treble",bars:[
+  {"notes":[16,15,16,17,16,17,15,16],"d":0.25},
+  {"notes":[14,13,14,15,14,16,15,16,17,16,17,18,17,18,16,17],"d":0.25},
+  {"notes":[15,14,15,16,15,17,16,17,18,17,18,19,18,19,17,18],"d":0.25},
+  {"notes":[16,15,16,17,16,17,15,16,17,16,17,18,17,18,16,17],"d":0.25},
+  {"notes":[15],"d":1}
+ ]},
+ {name:"Alto — run 1 · mm. 57–61",clef:"treble",bars:[
+  {"notes":[12,11,12,13,12,13,11,12],"d":0.25},
+  {"notes":[10,9,10,11,10,12,11,12,{"n":13,"a":-1},12,{"n":13,"a":-1},14,{"n":13,"a":-1},14,12,{"n":13,"a":-1}],"d":0.25},
+  {"notes":[11,10,11,12,11,{"n":13,"a":-1},12,{"n":13,"a":-1},14,{"n":13,"a":-1},14,15,14,15,{"n":13,"a":-1},14],"d":0.25},
+  {"notes":[12,11,12,13,12,14,13,14,15,14,15,16,15,16,15,14],"d":0.25},
+  {"notes":[13],"d":1}
+ ]},
+ {name:"Alto — run 2 · mm. 74–78",clef:"treble",bars:[
+  {"notes":[14,13,14,15,14,15,13,14],"d":0.25},
+  {"notes":[12,11,12,13,12,14,13,14,15,14,15,16,15,16,14,15],"d":0.25},
+  {"notes":[13,12,13,14,13,15,14,15,16,15,16,17,16,17,15,16],"d":0.25},
+  {"notes":[14,13,14,15,14,15,13,14,12,11,12,13,12,13,14,15],"d":0.25},
+  {"notes":[13],"d":1}
+ ]},
+ {name:"Tenor · mm. 39–41",clef:"treble-8",bars:[
+  {"notes":[9,8,9,10,9,10,8,9],"d":0.25},
+  {"notes":[7,6,7,8,7,9,8,9,10,9,10,11,10,11,9,10],"d":0.25},
+  {"notes":[8],"d":1}
+ ]},
+ {name:"Bass · mm. 20–24",clef:"bass",bars:[
+  {"notes":[6,5,6,7,6,7,5,6],"d":0.25},
+  {"notes":[4,{"n":3,"a":1},4,5,4,6,5,6,7,6,7,8,7,8,6,7],"d":0.25},
+  {"notes":[5,4,5,6,5,7,6,7,8,7,8,9,8,9,7,8],"d":0.25},
+  {"notes":[6,5,6,7,6,8,7,8,9,8,9,{"n":10,"a":1},9,{"n":10,"a":1},11,12],"d":0.25},
+  {"notes":[{"n":10,"a":1}],"d":1}
+ ]}
+];
+exercises.push(...handelRuns.map(r=>r.bars));
+const isHandel=i=>i>=handelStart;
+const handelShift=k=>{let delta=roots[k]-43;return delta>5?delta-12:delta};
+const rootFor=(i,k,oct)=>isHandel(i)?43+handelShift(k)+oct:roots[k]+oct;
+const exerciseName=i=>isHandel(i)?handelRuns[i-handelStart].name:i>=12?'3.'+(i-11):i===8?'6b':i===9?'9':i===10?'10':i===11?'11':String(i+1);
 function practiceExercise(i,m='major'){
  const mode=scaleModes[resolveMode(i,m)],degrees=mode.degrees;
  if(!degrees)return exercises[i];
@@ -91,20 +140,58 @@ function midi(root,n,m='major'){const a=typeof n==="object"?n.a:0;n=typeof n==="
 function label(n){return names[(n%12+12)%12]+(Math.floor(n/12)-1)}
 function abcNote(n){const a=typeof n==='object'?(n.a===1?'^':n.a===-1?'_':'='):'';n=typeof n==='object'?n.n:n;const s='CDEFGAB'[(n%7+7)%7],o=Math.floor(n/7);return a+(o===0?s:o>=1?s.toLowerCase()+"'".repeat(o-1):s+','.repeat(-o))}
 function abcMeasureNote(n,accidentals){const degree=typeof n==='object'?n.n:n,acc=typeof n==='object'?n.a:0,previous=accidentals.get(degree)||0;accidentals.set(degree,acc);return (acc===previous?'':acc===1?'^':acc===-1?'_':'=')+abcNote(degree)}
-function abc(i,k,m='major'){m=resolveMode(i,m);if(i>=12)return 'X:1\nT:Miller '+exerciseName(i)+'\nM:none\nL:1/16\nK:C'+scaleModes[m].abc+' clef=treble-8\n'+practiceExercise(i,m).map(g=>{const n=g.notes.length;return (g.accent?'!accent!':'')+(n>1?'(':'')+g.notes.map((p,j)=>{const d=Array.isArray(g.d)?g.d[j]:g.d;const tuple=g.tuplet&&(g.tuplet===6||j<3);return (tuple&&j===0?(g.tuplet===6?'(6:4:6':'(3:2:3'):'')+(g.articulated?'.':'')+abcNote(p)+(tuple?(g.tuplet===6?'1':'2'):String(d*4));}).join('')+(n>1?')':'')+(g.breath?' !breath!':'')+' ';}).join('')+' |]';if(i===11){const accidentals=new Map();let section=0;return 'X:1\nT:Exercise 11\nM:none\nL:1/16\nK:C'+scaleModes[m].abc+' clef=treble-8\n'+exercises[i].map((g,j)=>{const notes=g.notes.map(n=>abcMeasureNote(n,accidentals)).join('');if(g.trip)return '(3('+notes+') ';accidentals.clear();section++;return '!accent!'+notes+g.d*4+(j===exercises[i].length-1?' |]':section%2===0?' ||\n':' || ')}).join('')}if(i===10)return 'X:1\nT:Exercise '+exerciseName(i)+'\nM:none\nL:1/16\nK:C'+scaleModes[m].abc+' clef=treble-8\n'+exercises[i].map((g,j)=>{return g.notes.length===8?'('+g.notes.slice(0,4).map(abcNote).join('')+' '+g.notes.slice(4).map(abcNote).join('')+') |'+(j%3===2?'\n':' '):abcNote(g.notes[0])+g.d*4+' | '}).join('')+' |]';if(i===9)return 'X:1\nT:Exercise 9\nM:none\nL:1/16\nK:C'+scaleModes[m].abc+' clef=treble-8\n'+exercises[i].map((g,j)=>g.tied?abcNote(g.notes[0])+'4-('+g.notes.slice(1).map(abcNote).join('')+') |'+(j%3===2?'\n':' '):abcNote(g.notes[0])+'16 |]').join('');const accidentals=new Map(),turn=i===5||i===8;if(i>=5)return 'X:1\nT:Exercise '+exerciseName(i)+'\nM:none\nL:1/32\nK:C'+scaleModes[m].abc+' clef=treble-8\n'+exercises[i].map((g,j)=>{const notes=g.notes.map((n,q)=>{let note=abcNote(n);if(turn){const degree=typeof n==='object'?n.n:n,acc=typeof n==='object'?n.a:0,prev=accidentals.get(degree)||0;note=note.replace(/^[=^_]/,'');if(acc!==prev)note=(acc===1?'^':acc===-1?'_':'=')+note;accidentals.set(degree,acc);}return (g.articulated?'.':'')+note+((Array.isArray(g.d)?g.d[q]:g.d)*8);}).join('');const breaks=turn?[5,11,18,25]:i===6?[2,5]:[3,7];if(breaks.includes(j))accidentals.clear();return (!turn&&g.notes.length>1?'('+notes+')':notes)+(breaks.includes(j)?' |\n':' ')}).join('')+' |]';return 'X:1\nT:Exercise '+(i+1)+'\nM:none\nL:1/4\nK:C'+scaleModes[m].abc+' clef=treble-8\n'+exercises[i].map(g=>(g.trip?'(3':'')+(g.notes.length>1?'(':'')+g.notes.map(n=>abcNote(n)+(g.trip?'/2':g.d===.25?'/4':g.d===1?'':g.d)).join(g.notes.length>1?'':' ')+(g.notes.length>1?')':'')).map((s,j)=>i===4&&j===19?'|\n'+s:s).join(' ')+' |]'}
+function handelAbc(i,k,oct=0){
+ const run=handelRuns[i-handelStart],root=rootFor(i,k,oct);
+ const pitches=run.bars.flatMap(g=>g.notes.map(n=>midi(root,n)));
+ const mid=(Math.min(...pitches)+Math.max(...pitches))/2;
+ const clef=oct===0?run.clef:mid<54?'bass':mid<65?'treble-8':'treble';
+ const natural=[0,2,4,5,7,9,11],tonicLetter='CDEFGAB'.indexOf(keys[k][0]);
+ const keyAccidental=keys[k].endsWith('#')?1:keys[k].endsWith('b')?-1:0;
+ const tonicDegree=((root-natural[tonicLetter]-keyAccidental)/12-1)*7+tonicLetter;
+ const accidentalSymbol=a=>a===0?'=':a>0?'^'.repeat(a):'_'.repeat(-a);
+ const naturalMidi=degree=>12*(Math.floor(degree/7)+1)+natural[(degree%7+7)%7];
+ const measures=run.bars.map(g=>{
+  const previous=new Map();
+  const tokens=g.notes.map(p=>{
+   const n=typeof p==='object'?p.n:p,degree=tonicDegree+n;
+   const base=midi(root,n)-naturalMidi(degree),acc=midi(root,p)-naturalMidi(degree);
+   const prefix=acc===(previous.has(degree)?previous.get(degree):base)?'':accidentalSymbol(acc);
+   previous.set(degree,acc);
+   return prefix+abcNote(degree-28+(clef==='treble-8'?7:0))+(g.d===1?'4':'');
+  });
+  return tokens.map((t,j)=>t+(j%4===3?' ':'')).join('').trim();
+ });
+ return 'X:1\nT:Handel — '+run.name+'\nM:4/4\nL:1/16\nK:'+keys[k]+' clef='+clef+'\n'+measures.map((bar,j)=>bar+(j===measures.length-1?' |]':j===1?' |\n':' | ')).join('');
+}
+function abc(i,k,m='major',oct=0){m=resolveMode(i,m);if(isHandel(i))return handelAbc(i,k,oct);if(i>=12)return 'X:1\nT:Miller '+exerciseName(i)+'\nM:none\nL:1/16\nK:C'+scaleModes[m].abc+' clef=treble-8\n'+practiceExercise(i,m).map(g=>{const n=g.notes.length;return (g.accent?'!accent!':'')+(n>1?'(':'')+g.notes.map((p,j)=>{const d=Array.isArray(g.d)?g.d[j]:g.d;const tuple=g.tuplet&&(g.tuplet===6||j<3);return (tuple&&j===0?(g.tuplet===6?'(6:4:6':'(3:2:3'):'')+(g.articulated?'.':'')+abcNote(p)+(tuple?(g.tuplet===6?'1':'2'):String(d*4));}).join('')+(n>1?')':'')+(g.breath?' !breath!':'')+' ';}).join('')+' |]';if(i===11){const accidentals=new Map();let section=0;return 'X:1\nT:Exercise 11\nM:none\nL:1/16\nK:C'+scaleModes[m].abc+' clef=treble-8\n'+exercises[i].map((g,j)=>{const notes=g.notes.map(n=>abcMeasureNote(n,accidentals)).join('');if(g.trip)return '(3('+notes+') ';accidentals.clear();section++;return '!accent!'+notes+g.d*4+(j===exercises[i].length-1?' |]':section%2===0?' ||\n':' || ')}).join('')}if(i===10)return 'X:1\nT:Exercise '+exerciseName(i)+'\nM:none\nL:1/16\nK:C'+scaleModes[m].abc+' clef=treble-8\n'+exercises[i].map((g,j)=>{return g.notes.length===8?'('+g.notes.slice(0,4).map(abcNote).join('')+' '+g.notes.slice(4).map(abcNote).join('')+') |'+(j%3===2?'\n':' '):abcNote(g.notes[0])+g.d*4+' | '}).join('')+' |]';if(i===9)return 'X:1\nT:Exercise 9\nM:none\nL:1/16\nK:C'+scaleModes[m].abc+' clef=treble-8\n'+exercises[i].map((g,j)=>g.tied?abcNote(g.notes[0])+'4-('+g.notes.slice(1).map(abcNote).join('')+') |'+(j%3===2?'\n':' '):abcNote(g.notes[0])+'16 |]').join('');const accidentals=new Map(),turn=i===5||i===8;if(i>=5)return 'X:1\nT:Exercise '+exerciseName(i)+'\nM:none\nL:1/32\nK:C'+scaleModes[m].abc+' clef=treble-8\n'+exercises[i].map((g,j)=>{const notes=g.notes.map((n,q)=>{let note=abcNote(n);if(turn){const degree=typeof n==='object'?n.n:n,acc=typeof n==='object'?n.a:0,prev=accidentals.get(degree)||0;note=note.replace(/^[=^_]/,'');if(acc!==prev)note=(acc===1?'^':acc===-1?'_':'=')+note;accidentals.set(degree,acc);}return (g.articulated?'.':'')+note+((Array.isArray(g.d)?g.d[q]:g.d)*8);}).join('');const breaks=turn?[5,11,18,25]:i===6?[2,5]:[3,7];if(breaks.includes(j))accidentals.clear();return (!turn&&g.notes.length>1?'('+notes+')':notes)+(breaks.includes(j)?' |\n':' ')}).join('')+' |]';return 'X:1\nT:Exercise '+(i+1)+'\nM:none\nL:1/4\nK:C'+scaleModes[m].abc+' clef=treble-8\n'+exercises[i].map(g=>(g.trip?'(3':'')+(g.notes.length>1?'(':'')+g.notes.map(n=>abcNote(n)+(g.trip?'/2':g.d===.25?'/4':g.d===1?'':g.d)).join(g.notes.length>1?'':' ')+(g.notes.length>1?')':'')).map((s,j)=>i===4&&j===19?'|\n'+s:s).join(' ')+' |]'}
 let visual=null;
-function render(i,k,m=resolveMode(i,$('scaleMode').value)){const root=roots[k]+Number($('oct').value);const ns=practiceExercise(i,m).flatMap(g=>g.notes.map(n=>midi(root,n,m)));$('status').textContent='Exercise '+exerciseName(i)+' · '+keys[k]+(availableModes(i).length>1?' '+scaleModes[m].label:'')+' · '+label(Math.min(...ns))+'–'+label(Math.max(...ns));if(window.ABCJS)visual=ABCJS.renderAbc('score',abc(i,k,m),{responsive:'resize',visualTranspose:roots[k]-48,wrap:{minSpacing:1.5,maxSpacing:2.5,preferredMeasuresPerLine:4}})[0];else $('score').textContent='Notation library unavailable.'}
+function render(i,k,m=resolveMode(i,$('scaleMode').value)){const oct=Number($('oct').value),root=rootFor(i,k,oct);const ns=practiceExercise(i,m).flatMap(g=>g.notes.map(n=>midi(root,n,m)));$('status').textContent=(isHandel(i)?'Handel · ':'Exercise ')+exerciseName(i)+' · '+keys[k]+(availableModes(i).length>1?' '+scaleModes[m].label:'')+' · '+label(Math.min(...ns))+'–'+label(Math.max(...ns));if(window.ABCJS)visual=ABCJS.renderAbc('score',abc(i,k,m,oct),{responsive:'resize',visualTranspose:isHandel(i)?0:roots[k]-48,wrap:{minSpacing:1.5,maxSpacing:2.5,preferredMeasuresPerLine:4}})[0];else $('score').textContent='Notation library unavailable.'}
 keys.forEach((k,i)=>$('key').add(new Option(k,i)));$('key').value=0;
-function populate(){ $('preview').replaceChildren();const ids=$('collection').value==='miller'?seq(12,35):[0,1,2,3,4,5,8,6,7,9,10,11];ids.forEach(i=>$('preview').add(new Option('Exercise '+exerciseName(i),i))); }
+function populate(){ $('preview').replaceChildren();const collection=$('collection').value,ids=collection==='handel'?seq(handelStart,exercises.length-1):collection==='miller'?seq(12,handelStart-1):[0,1,2,3,4,5,8,6,7,9,10,11];ids.forEach(i=>$('preview').add(new Option((isHandel(i)?'':'Exercise ')+exerciseName(i),i))); }
 function updateScaleModes(){
  const i=+$('preview').value,selector=$('scaleMode'),previous=selector.value||'major';
  selector.replaceChildren();
- if(availableModes(i).length===1){selector.add(new Option('Original (chromatic)','major'));selector.disabled=true;return}
+ if(availableModes(i).length===1){selector.add(new Option(isHandel(i)?'Original major (fixed intervals)':'Original (chromatic)','major'));selector.disabled=true;return}
  selector.disabled=false;
  for(const m of availableModes(i))selector.add(new Option(scaleModes[m].label,m));
  selector.value=resolveMode(i,previous);
 }
-populate();updateScaleModes();$('collection').onchange=()=>{stop();populate();updateScaleModes();render(+$('preview').value,+$('key').value)};
+const collectionSettings={exercises:{key:'0',oct:'0'},handel:{key:'7',oct:'0'}};
+let currentCollection='rossini';
+populate();updateScaleModes();
+$('collection').onchange=()=>{
+ stop();
+ const next=$('collection').value,oldBucket=currentCollection==='handel'?'handel':'exercises',newBucket=next==='handel'?'handel':'exercises';
+ collectionSettings[oldBucket]={key:$('key').value,oct:$('oct').value};
+ if(oldBucket!==newBucket){
+  $('key').value=collectionSettings[newBucket].key;$('oct').value=collectionSettings[newBucket].oct;
+  $('oct').options[0].text=newBucket==='handel'?'Original octave':'Tenor';
+  $('oct').options[1].text=newBucket==='handel'?'Higher octave':'Written pitch';
+ }
+ currentCollection=next;
+ $('handelSource').hidden=next!=='handel';$('rossiniSource').hidden=next!=='rossini';
+ populate();updateScaleModes();render(+$('preview').value,+$('key').value);
+};
 function repeatTempo(base,mode,up,down,r){let bpm=base;for(let i=0;i<r;i++)bpm=Math.max(20,Math.min(240,bpm+(mode==='off'?0:mode==='zigzag'&&i%2===1?-down:up)));return bpm;}
 let ctx,run=0,voices=[],timers=[];function stop(){run++;timers.forEach(clearTimeout);timers=[];voices.forEach(o=>{try{o.stop()}catch{}});voices=[];$('start').disabled=false}
 function tone(n,t,d,vol=.12,type='triangle'){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=440*2**((n-69)/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.012,d/4));g.gain.setValueAtTime(vol,t+d*.8);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d);voices.push(o);o.onended=()=>{voices=voices.filter(x=>x!==o);o.disconnect();g.disconnect()}}
@@ -112,7 +199,7 @@ function later(t,fn){timers.push(setTimeout(fn,Math.max(0,(t-ctx.currentTime)*10
 function number(id,min,max){return Math.max(min,Math.min(max,Number($(id).value)||min))}
 $('stop').onclick=()=>{stop();$('status').textContent='Stopped'};
 $('start').onclick=async()=>{stop();const token=run;ctx=ctx||new AudioContext();await ctx.resume();if(token!==run)return;const selected=+$('preview').value,scaleMode=resolveMode(selected,$('scaleMode').value),groups=practiceExercise(selected,scaleMode);const ks=[+$('key').value],sub=+$('sub').value;const reps=Math.floor(number('reps',1,100)),base=number('tempo',20,240),ramp=$('ramp').value,up=number('up',1,60),down=number('down',1,60);const hold=$('hold').checked;const jobs=ks.flatMap(k=>Array.from({length:reps},(_,r)=>[selected,k,r,repeatTempo(base,ramp,up,down,r)]));const count=number('count',0,8),rest=number('rest',0,16),oct=+$('oct').value,mode=$('mode').value,preview=$('pitch').checked;$('start').disabled=true;
-function next(j){if(token!==run)return;if(j>=jobs.length&&!hold){stop();$('status').textContent='Finished';return}const [i,k,r,bpm]=jobs[Math.min(j,jobs.length-1)],root=roots[k]+oct,beat=60/bpm;render(i,k,scaleMode);$('status').textContent+=' · '+bpm+' BPM · Repeat '+(r+1)+'/'+reps;let t=ctx.currentTime+.12;if(preview){tone(midi(root,groups[0].notes[0],scaleMode),t,beat);t+=beat*1.5}function clicks(at,duration){for(let c=0;c*beat/sub<duration-.000001;c++){const strong=c%sub===0;tone(strong?84:77,at+c*beat/sub,Math.min(.045,beat/sub*.6),strong?.10:.045,'sine')}}clicks(t,count*beat);t+=count*beat;const start=t;let index=0;const els=document.querySelectorAll('#score .abcjs-note');for(const g of groups)for(const [q,n] of g.notes.entries()){const d=(Array.isArray(g.d)?g.d[q]:g.d)*beat;if(mode==='guide'||mode==='both'){if(g.tied&&q===0)tone(midi(root,n,scaleMode),t,(g.d[0]+g.d[1])*beat*.99);else if(!g.tied||q!==1)tone(midi(root,n,scaleMode),t,d*.96);}const ix=index++;later(t,()=>{if(token!==run)return;document.querySelectorAll('.abcjs-highlight').forEach(e=>e.classList.remove('abcjs-highlight'));els[ix]?.classList.add('abcjs-highlight');els[ix]?.querySelectorAll('path').forEach(e=>e.classList.add('abcjs-highlight'))});t+=d}if(mode==='drone'||mode==='both')tone(root,start,t-start,.07,'sine');clicks(start,t-start);later(t+rest*beat,()=>next(j+1))}
+function next(j){if(token!==run)return;if(j>=jobs.length&&!hold){stop();$('status').textContent='Finished';return}const [i,k,r,bpm]=jobs[Math.min(j,jobs.length-1)],root=rootFor(i,k,oct),beat=60/bpm;render(i,k,scaleMode);$('status').textContent+=' · '+bpm+' BPM · Repeat '+(r+1)+'/'+reps;let t=ctx.currentTime+.12;if(preview){tone(midi(root,groups[0].notes[0],scaleMode),t,beat);t+=beat*1.5}function clicks(at,duration){for(let c=0;c*beat/sub<duration-.000001;c++){const strong=c%sub===0;tone(strong?84:77,at+c*beat/sub,Math.min(.045,beat/sub*.6),strong?.10:.045,'sine')}}clicks(t,count*beat);t+=count*beat;const start=t;let index=0;const els=document.querySelectorAll('#score .abcjs-note');for(const g of groups)for(const [q,n] of g.notes.entries()){const d=(Array.isArray(g.d)?g.d[q]:g.d)*beat;if(mode==='guide'||mode==='both'){if(g.tied&&q===0)tone(midi(root,n,scaleMode),t,(g.d[0]+g.d[1])*beat*.99);else if(!g.tied||q!==1)tone(midi(root,n,scaleMode),t,d*.96);}const ix=index++;later(t,()=>{if(token!==run)return;document.querySelectorAll('.abcjs-highlight').forEach(e=>e.classList.remove('abcjs-highlight'));els[ix]?.classList.add('abcjs-highlight');els[ix]?.querySelectorAll('path').forEach(e=>e.classList.add('abcjs-highlight'))});t+=d}if(mode==='drone'||mode==='both')tone(root,start,t-start,.07,'sine');clicks(start,t-start);later(t+rest*beat,()=>next(j+1))}
 next(0)};
 $('preview').onchange=()=>{stop();updateScaleModes();render(+$('preview').value,+$('key').value)};
 for(const id of ['key','oct','scaleMode'])$(id).onchange=()=>{stop();render(+$('preview').value,+$('key').value)};window.addEventListener('pagehide',stop);render(0,0);
