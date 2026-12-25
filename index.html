@@ -161,7 +161,7 @@ small {color:var(--muted);}
 <label>Beats per ordinary note <select id="vocalBeats"><option value="0.5">½</option><option value="1" selected>1</option><option value="2">2</option></select></label>
 <label>Repetitions <select id="vocalReps"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
 <label>Breathing rest <select id="vocalRest"><option value="0">0 beats</option><option value="2" selected>2 beats</option><option value="4">4 beats</option><option value="8">8 beats</option></select></label><br>
-<label>Guide <select id="vocalGuide"><option value="pitch">Starting pitch</option><option value="melody">Full melody</option><option value="off">Off</option></select></label>
+<label>Guide <select id="vocalGuide"><option value="pitch">Starting pitch</option><option value="melody" selected>Full melody</option><option value="off">Off</option></select></label>
 <label>Drone <select id="vocalDrone"><option value="off">Off</option><option value="root">Current tonic</option><option value="fifth">Tonic and fifth</option></select></label>
 <label>Guide volume <input id="vocalGuideVolume" type="range" min="0" max="100" value="45"></label>
 <label>Drone volume <input id="vocalDroneVolume" type="range" min="0" max="100" value="40"></label>
@@ -1229,7 +1229,7 @@ chrom:[['fifth','Chromatic fifth',Array.from({length:8},(_,i)=>i).concat([6,5,4,
 const vocalScales={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10]};
 const vocalName=m=>['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'][(m%12+12)%12]+(Math.floor(m/12)-1);
 const vocalFreq=m=>440*Math.pow(2,(m-69)/12);
-let vocalState=null;const vocalDrone=createDroneManager();
+let vocalState=null;
 function vocalChoose(){
  const sel=$('vocalExercise');sel.innerHTML='';
  for(const e of vocalExercises[$('vocalFamily').value]){const o=document.createElement('option');o.value=e[0];o.textContent=e[1];sel.appendChild(o);}
@@ -1260,10 +1260,56 @@ function vocalPreview(){
  $('vocalStatus').textContent=plan.error||('Roots '+vocalName(Math.min(...plan.roots))+'–'+vocalName(Math.max(...plan.roots))+'; '+plan.roots.length+' iteration(s).');
  $('vocalStart').disabled=!!plan.error||!!vocalState;
 }
-function vocalClick(at,accent){
- const osc=ctx.createOscillator(),g=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(accent?1050:740,at);
- g.gain.setValueAtTime(0.00001,at);g.gain.linearRampToValueAtTime(0.09,at+0.003);g.gain.linearRampToValueAtTime(0.00001,at+0.07);
- osc.connect(g);g.connect(ctx.destination);osc.start(at);osc.stop(at+0.075);activeVoices.push({osc,gain:g});
+// Schedule the full finite vocal session on the audio clock. JS timers only update the display.
+function scheduleVocalAudio(s){
+ const now=ctx.currentTime,end=s.start+s.end*s.seconds,quiet=0.00001;
+ function voice(type){
+  const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type;
+  gain.gain.setValueAtTime(quiet,now);
+  osc.connect(gain);gain.connect(ctx.destination);s.voices.push({osc,gain});
+  osc.onended=()=>{osc.disconnect();gain.disconnect();};
+  osc.start(now);osc.stop(end+0.1);return {osc,gain};
+ }
+ function pulse(v,freq,at,duration,level,attack,release){
+  const g=v.gain.gain;
+  v.osc.frequency.setValueAtTime(freq,at);
+  g.setValueAtTime(quiet,at);
+  g.linearRampToValueAtTime(level,at+Math.min(attack,duration/3));
+  g.setValueAtTime(level,at+Math.max(Math.min(attack,duration/3),duration-release));
+  g.linearRampToValueAtTime(quiet,at+duration);
+ }
+ const click=voice('sine');
+ for(let n=0;n<s.end;n++){
+  pulse(click,n%s.meter===0?1050:740,s.start+n*s.seconds,0.07,0.09,0.003,0.067);
+ }
+ click.osc.onended=()=>{
+  click.osc.disconnect();click.gain.disconnect();
+  if(vocalState===s){stopVocal();$('vocalStatus').textContent='Finished!';}
+ };
+ if(s.guide!=='off'&&s.guideVol>0){
+  const guide=voice('sine'),notes=s.events.filter(e=>e.kind===(s.guide==='pitch'?'cue':'note'));
+  for(let i=0;i<notes.length;i++){
+   const e=notes[i],at=s.start+e.at*s.seconds;
+   const next=i+1<notes.length?s.start+notes[i+1].at*s.seconds:end;
+   const duration=Math.min(s.guide==='pitch'?0.32:Math.max(0.08,e.beats*s.seconds*0.88),next-at);
+   if(duration>0)pulse(guide,vocalFreq(e.root),at,duration,0.15*s.guideVol/100,0.035,0.12);
+  }
+ }
+ if(s.drone!=='off'&&s.droneVol>0){
+  const intervals=s.drone==='fifth'?[0,7]:[0],level=0.105*s.droneVol/100/Math.sqrt(intervals.length);
+  const changes=s.events.filter(e=>e.kind==='start').filter((e,i,a)=>i===0||e.root!==a[i-1].root);
+  for(const interval of intervals){
+   const v=voice('triangle'),g=v.gain.gain;
+   changes.forEach((e,i)=>{
+    const at=s.start+e.at*s.seconds;
+    if(i){g.setValueAtTime(level,at-0.08);g.linearRampToValueAtTime(quiet,at);}
+    else g.setValueAtTime(quiet,at);
+    v.osc.frequency.setValueAtTime(vocalFreq(e.root+interval),at);
+    g.linearRampToValueAtTime(level,at+0.16);
+   });
+   g.setValueAtTime(level,end-0.08);g.linearRampToValueAtTime(quiet,end);
+  }
+ }
 }
 function startVocal(){
  stopVocal();
@@ -1283,32 +1329,33 @@ function startVocal(){
   }
  }
  events.sort((a,b)=>a.at-b.at);
- vocalState={events,index:0,seconds:60/bpm,start:ctx.currentTime+0.85,end:beat,meter,click:0,guide,drone:$('vocalDrone').value,guideVol:Number($('vocalGuideVolume').value),droneVol:Number($('vocalDroneVolume').value)};
+ const seconds=60/bpm,earliest=events[0]?.at||0;
+ vocalState={events,starts:events.filter(e=>e.kind==='start'),index:0,seconds,start:ctx.currentTime+Math.max(0.85,0.1-earliest*seconds),end:beat,meter,guide,drone:$('vocalDrone').value,guideVol:Number($('vocalGuideVolume').value),droneVol:Number($('vocalDroneVolume').value),voices:[]};
  $('vocalStart').disabled=true;$('vocalStop').disabled=false;
  document.querySelectorAll('#vocalOptions input,#vocalOptions select').forEach(el=>el.disabled=true);
- vocalState.timer=setInterval(vocalTick,25);vocalTick();
+ scheduleVocalAudio(vocalState);
+ vocalState.timer=setInterval(vocalTick,100);vocalTick();
 }
 function vocalTick(){
  const s=vocalState;if(!s||!ctx)return;
- const horizon=ctx.currentTime+0.12;
- while(s.start+s.click*s.seconds<horizon&&s.click<s.end){
-  vocalClick(s.start+s.click*s.seconds,s.click%s.meter===0);s.click++;
- }
- while(s.index<s.events.length&&s.start+s.events[s.index].at*s.seconds<horizon){
-  const e=s.events[s.index++],at=s.start+e.at*s.seconds;
-  if(e.kind==='start'){
-   if(s.drone!=='off')vocalDrone.set(at,vocalFreq(e.root),s.drone==='fifth'?[0,7]:[0],'vocal-'+e.root,s.droneVol);
-   $('vocalStatus').textContent=vocalName(e.root)+' · '+e.mode+' · '+e.index+'/'+e.total;
-  }else if(e.kind==='cue'&&s.guide==='pitch'&&s.guideVol>0){
-   playTone(vocalFreq(e.root),Math.max(at,ctx.currentTime+0.005),0.32,0.15*s.guideVol/100,'sine');
-  }else if(e.kind==='note'&&s.guide==='melody'&&s.guideVol>0){
-   playTone(vocalFreq(e.root),at,Math.max(0.08,e.beats*s.seconds*0.88),0.15*s.guideVol/100,'sine');
-  }
- }
- if(ctx.currentTime>s.start+s.end*s.seconds+0.1){stopVocal();$('vocalStatus').textContent='Finished!';}
+ const beat=(ctx.currentTime-s.start)/s.seconds;
+ let current=null;
+ while(s.index<s.starts.length&&s.starts[s.index].at<=beat)current=s.starts[s.index++];
+ if(current)$('vocalStatus').textContent=vocalName(current.root)+' · '+current.mode+' · '+current.index+'/'+current.total;
+ if(beat>=s.end+0.1/s.seconds){stopVocal();$('vocalStatus').textContent='Finished!';}
 }
 function stopVocal(){
- if(vocalState){clearInterval(vocalState.timer);vocalState=null;vocalDrone.stop();stopPlayback();}
+ if(vocalState){
+  const s=vocalState;vocalState=null;clearInterval(s.timer);
+  const now=ctx.currentTime;
+  for(const {osc,gain} of s.voices){
+   try{
+    if(typeof gain.gain.cancelAndHoldAtTime==='function')gain.gain.cancelAndHoldAtTime(now);
+    else{const level=gain.gain.value;gain.gain.cancelScheduledValues(now);gain.gain.setValueAtTime(level,now);}
+    gain.gain.setTargetAtTime(0.00001,now,0.012);osc.stop(now+0.075);
+   }catch(e){}
+  }
+ }
  const a=$('vocalStart'),b=$('vocalStop');if(a)a.disabled=false;if(b)b.disabled=true;
  document.querySelectorAll('#vocalOptions input,#vocalOptions select').forEach(el=>el.disabled=false);
  if(a)vocalPreview();
@@ -1317,7 +1364,8 @@ for(let midi=36;midi<=84;midi++)for(const id of ['vocalLow','vocalHigh']){
  const o=document.createElement('option');o.value=midi;o.textContent=vocalName(midi);$(id).appendChild(o);
 }
 $('vocalLow').value='48';$('vocalHigh').value='76';vocalChoose();
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVocal();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)vocalTick();});
+window.addEventListener('pagehide',stopVocal);
 
 </script>
 
